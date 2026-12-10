@@ -3,6 +3,7 @@ using BepInEx.Logging;
 using System;
 using System.Reflection;
 using UnityEngine;
+using Nautilus.Handlers;
 
 namespace VR_Avatar_Contact_Feedback_Mod
 {
@@ -31,13 +32,22 @@ namespace VR_Avatar_Contact_Feedback_Mod
         private const float ContactRadius = 0.06f;
         private const float BackOfHandOffset = 0.055f;
 
+        private ModConfig modConfig;
+
         private void Awake()
         {
             Logger = base.Logger;
+            modConfig = OptionsPanelHandler.RegisterModOptions<ModConfig>();
         }
 
         private void Update()
         {
+            if (!modConfig.HapticsEnabled)
+            {
+                ResetContactState();
+                return;
+            }
+
             CheckControllerContact();
         }
 
@@ -260,6 +270,16 @@ namespace VR_Avatar_Contact_Feedback_Mod
             }
 
             return null;
+        }
+
+        private void ResetContactState()
+        {
+            leftWasTouching = false;
+            rightWasTouching = false;
+            hasLeftPreviousPosition = false;
+            hasRightPreviousPosition = false;
+            nextLeftScrubPulseTime = 0f;
+            nextRightScrubPulseTime = 0f;
         }
     }
 }
